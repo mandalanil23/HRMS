@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Jainco Buildcon — HRMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- ════════════════════════════════════
+     LOGIN SCREEN
+════════════════════════════════════ -->
+<div id="loginScreen" class="login-screen active">
+  <div class="login-bg-shapes">
+    <div class="shape s1"></div><div class="shape s2"></div><div class="shape s3"></div>
+  </div>
+  <div class="login-card glass-card">
+    <div class="login-logo">
+      <svg class="helmet-icon" viewBox="0 0 60 50" fill="none">
+        <path d="M5 35 Q5 20 30 15 Q55 20 55 35 Z" fill="var(--accent)"/>
+        <rect x="3" y="34" width="54" height="7" rx="3" fill="var(--accent-2)"/>
+        <rect x="10" y="41" width="40" height="5" rx="2.5" fill="var(--accent)"/>
+      </svg>
+      <div class="logo-text">
+        <span class="co-name">JAINCO</span>
+        <span class="co-sub">BUILDCON PVT LTD</span>
+      </div>
+    </div>
+    <h2 class="login-title">Welcome Back</h2>
+    <p class="login-sub">Sign in to your HRMS portal</p>
+
+    <div id="loginAlert" class="alert hidden"></div>
+
+    <div class="form-group">
+      <label>Email Address</label>
+      <div class="input-wrap">
+        <i class="fa fa-envelope"></i>
+        <input type="email" id="loginEmail" placeholder="you@jainco.com" autocomplete="email"/>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <div class="input-wrap">
+        <i class="fa fa-lock"></i>
+        <input type="password" id="loginPass" placeholder="••••••••"/>
+        <i class="fa fa-eye toggle-pass" id="togglePass"></i>
+      </div>
+    </div>
+    <div class="login-options">
+      <label class="remember-me"><input type="checkbox" id="rememberMe"/> Remember me</label>
+      <a href="#" class="forgot-link" id="forgotLink">Forgot password?</a>
+    </div>
+    <button class="btn btn-primary full-width" id="loginBtn" onclick="handleLogin()">
+      <span>Sign In</span><i class="fa fa-arrow-right"></i>
+    </button>
+
+    <!-- Demo credentials hint -->
+    <div class="demo-hint">
+      <p><strong>Demo:</strong> admin@jainco.com / admin123</p>
+      <p>manager@jainco.com / manager123</p>
+      <p>emp@jainco.com / emp123</p>
+    </div>
+  </div>
+
+  <!-- Forgot Password Modal -->
+  <div id="forgotModal" class="modal-overlay hidden">
+    <div class="modal-box glass-card">
+      <h3>Reset Password</h3>
+      <p>Enter your email to receive a reset link.</p>
+      <div class="input-wrap">
+        <i class="fa fa-envelope"></i>
+        <input type="email" id="resetEmail" placeholder="your@email.com"/>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-primary" onclick="sendResetEmail()">Send Link</button>
+        <button class="btn btn-ghost" onclick="closeForgotModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     MAIN APP
+════════════════════════════════════ -->
+<div id="appShell" class="app-shell hidden">
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar" class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <svg class="helmet-sm" viewBox="0 0 60 50" fill="none">
+          <path d="M5 35 Q5 20 30 15 Q55 20 55 35 Z" fill="var(--accent)"/>
+          <rect x="3" y="34" width="54" height="7" rx="3" fill="var(--accent-2)"/>
+          <rect x="10" y="41" width="40" height="5" rx="2.5" fill="var(--accent)"/>
+        </svg>
+        <div>
+          <span class="brand-name">JAINCO</span>
+          <span class="brand-sub">HRMS v2.0</span>
+        </div>
+      </div>
+      <button class="sidebar-toggle" id="sidebarToggle"><i class="fa fa-bars"></i></button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <span class="nav-label">MAIN</span>
+        <a href="#" class="nav-item active" data-page="dashboard">
+          <i class="fa fa-gauge-high"></i><span>Dashboard</span>
+          <div class="nav-glow"></div>
+        </a>
+        <a href="#" class="nav-item" data-page="attendance">
+          <i class="fa fa-clock"></i><span>Attendance</span>
+          <div class="nav-glow"></div>
+        </a>
+        <a href="#" class="nav-item" data-page="leave">
+          <i class="fa fa-calendar-xmark"></i><span>Leave</span>
+          <span class="nav-badge" id="leaveBadge">0</span>
+          <div class="nav-glow"></div>
+        </a>
+      </div>
+
+      <div class="nav-section" id="adminNavSection">
+        <span class="nav-label">ADMIN</span>
+        <a href="#" class="nav-item" data-page="employees">
+          <i class="fa fa-users"></i><span>Employees</span>
+          <div class="nav-glow"></div>
+        </a>
+        <a href="#" class="nav-item" data-page="approvals">
+          <i class="fa fa-check-circle"></i><span>Approvals</span>
+          <span class="nav-badge pending-badge" id="approvalBadge">0</span>
+          <div class="nav-glow"></div>
+        </a>
+        <a href="#" class="nav-item" data-page="reports">
+          <i class="fa fa-chart-bar"></i><span>Reports</span>
+          <div class="nav-glow"></div>
+        </a>
+      </div>
+
+      <div class="nav-section">
+        <span class="nav-label">ACCOUNT</span>
+        <a href="#" class="nav-item" data-page="profile">
+          <i class="fa fa-user-circle"></i><span>Profile</span>
+          <div class="nav-glow"></div>
+        </a>
+        <a href="#" class="nav-item" id="logoutBtn" onclick="handleLogout()">
+          <i class="fa fa-right-from-bracket"></i><span>Logout</span>
+          <div class="nav-glow"></div>
+        </a>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-mini">
+        <div class="avatar-mini" id="sidebarAvatar">A</div>
+        <div>
+          <div class="user-mini-name" id="sidebarName">Admin User</div>
+          <div class="user-mini-role" id="sidebarRole">Administrator</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content" id="mainContent">
+
+    <!-- TOP HEADER -->
+    <header class="top-header">
+      <div class="header-left">
+        <button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fa fa-bars"></i></button>
+        <div class="page-title" id="pageTitle">Dashboard</div>
+      </div>
+      <div class="header-right">
+        <!-- Theme Switcher -->
+        <div class="theme-switcher">
+          <button class="theme-btn active" data-theme="dark" title="Dark Mode">🌙</button>
+          <button class="theme-btn" data-theme="light" title="Light Mode">☀️</button>
+          <button class="theme-btn" data-theme="colorful" title="Colorful">🌈</button>
+        </div>
+        <!-- Notifications -->
+        <button class="icon-btn notif-btn" id="notifBtn">
+          <i class="fa fa-bell"></i>
+          <span class="notif-dot" id="notifDot"></span>
+        </button>
+        <!-- Profile -->
+        <div class="header-profile" id="headerProfile">
+          <div class="avatar" id="headerAvatar">A</div>
+          <div class="profile-info">
+            <span class="profile-name" id="headerName">Admin</span>
+            <span class="profile-role" id="headerRole">Admin</span>
+          </div>
+          <i class="fa fa-chevron-down"></i>
+        </div>
+      </div>
+
+      <!-- Notification Dropdown -->
+      <div class="notif-dropdown glass-card hidden" id="notifDropdown">
+        <div class="notif-header">
+          <span>Notifications</span>
+          <button onclick="markAllRead()" class="text-btn">Mark all read</button>
+        </div>
+        <div id="notifList" class="notif-list"></div>
+      </div>
+
+      <!-- Profile Dropdown -->
+      <div class="profile-dropdown glass-card hidden" id="profileDropdown">
+        <a href="#" onclick="navigateTo('profile')"><i class="fa fa-user"></i> My Profile</a>
+        <a href="#" onclick="navigateTo('attendance')"><i class="fa fa-clock"></i> My Attendance</a>
+        <hr/>
+        <a href="#" onclick="handleLogout()" class="logout-link"><i class="fa fa-right-from-bracket"></i> Logout</a>
+      </div>
+    </header>
+
+    <!-- ════ PAGES ════ -->
+    <div class="pages-container">
+
+      <!-- DASHBOARD PAGE -->
+      <div id="page-dashboard" class="page active">
+        <!-- Stat Cards -->
+        <div class="stats-grid">
+          <div class="stat-card glass-card" data-color="blue">
+            <div class="stat-icon"><i class="fa fa-users"></i></div>
+            <div class="stat-info">
+              <div class="stat-number" id="stat-total">0</div>
+              <div class="stat-label">Total Employees</div>
+            </div>
+            <div class="stat-trend up"><i class="fa fa-arrow-trend-up"></i> +3 this month</div>
+          </div>
+          <div class="stat-card glass-card" data-color="green">
+            <div class="stat-icon"><i class="fa fa-user-check"></i></div>
+            <div class="stat-info">
+              <div class="stat-number" id="stat-present">0</div>
+              <div class="stat-label">Present Today</div>
+            </div>
+            <div class="stat-trend up"><i class="fa fa-arrow-trend-up"></i> 92% attendance</div>
+          </div>
+          <div class="stat-card glass-card" data-color="red">
+            <div class="stat-icon"><i class="fa fa-user-xmark"></i></div>
+            <div class="stat-info">
+              <div class="stat-number" id="stat-absent">0</div>
+              <div class="stat-label">Absent Today</div>
+            </div>
+            <div class="stat-trend down"><i class="fa fa-arrow-trend-down"></i> vs yesterday</div>
+          </div>
+          <div class="stat-card glass-card" data-color="orange">
+            <div class="stat-icon"><i class="fa fa-umbrella-beach"></i></div>
+            <div class="stat-info">
+              <div class="stat-number" id="stat-leave">0</div>
+              <div class="stat-label">On Leave</div>
+            </div>
+            <div class="stat-trend neutral"><i class="fa fa-minus"></i> Pending: <span id="stat-pending">0</span></div>
+          </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="charts-grid">
+          <div class="chart-card glass-card">
+            <div class="chart-header">
+              <h3>Monthly Attendance</h3>
+              <div class="chart-legend">
+                <span class="leg present">Present</span>
+                <span class="leg absent">Absent</span>
+                <span class="leg leave">Leave</span>
+              </div>
+            </div>
+            <canvas id="attendanceChart" height="220"></canvas>
+          </div>
+          <div class="chart-card glass-card">
+            <div class="chart-header">
+              <h3>Leave Analytics</h3>
+              <select class="select-mini" id="leaveChartFilter" onchange="updateLeaveChart()">
+                <option>This Month</option>
+                <option>Last Month</option>
+                <option>This Year</option>
+              </select>
+            </div>
+            <canvas id="leaveChart" height="220"></canvas>
+          </div>
+        </div>
+
+        <!-- Calendar + Recent Activity -->
+        <div class="bottom-grid">
+          <div class="calendar-card glass-card">
+            <div class="chart-header">
+              <h3>Attendance Calendar</h3>
+              <div class="cal-nav">
+                <button onclick="calPrev()"><i class="fa fa-chevron-left"></i></button>
+                <span id="calMonthLabel"></span>
+                <button onclick="calNext()"><i class="fa fa-chevron-right"></i></button>
+              </div>
+            </div>
+            <div id="calendarGrid" class="calendar-grid"></div>
+            <div class="cal-legend">
+              <span class="leg present">Present</span>
+              <span class="leg absent">Absent</span>
+              <span class="leg leave">Leave</span>
+              <span class="leg holiday">Holiday</span>
+            </div>
+          </div>
+
+          <div class="activity-card glass-card">
+            <div class="chart-header">
+              <h3>Recent Activity</h3>
+              <button class="text-btn" onclick="navigateTo('attendance')">View all</button>
+            </div>
+            <div id="recentActivity" class="activity-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ATTENDANCE PAGE -->
+      <div id="page-attendance" class="page">
+        <!-- Check-In Panel -->
+        <div class="checkin-panel glass-card" id="checkinPanel">
+          <div class="checkin-left">
+            <div class="time-display" id="liveTime">00:00:00</div>
+            <div class="date-display" id="liveDate"></div>
+            <div class="location-display" id="locationDisplay">
+              <i class="fa fa-location-dot"></i> <span id="locationText">Detecting location...</span>
+            </div>
+          </div>
+          <div class="checkin-right">
+            <div class="status-badge" id="todayStatusBadge">Not Checked In</div>
+            <div class="checkin-times">
+              <div><span>Check In:</span> <strong id="checkinTime">--:--</strong></div>
+              <div><span>Check Out:</span> <strong id="checkoutTime">--:--</strong></div>
+              <div><span>Hours:</span> <strong id="totalHours">0h 0m</strong></div>
+            </div>
+            <div class="checkin-btns">
+              <button class="btn btn-success" id="checkInBtn" onclick="handleCheckIn()">
+                <i class="fa fa-play"></i> Check In
+              </button>
+              <button class="btn btn-danger hidden" id="checkOutBtn" onclick="handleCheckOut()">
+                <i class="fa fa-stop"></i> Check Out
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Attendance Table -->
+        <div class="glass-card table-card">
+          <div class="table-header">
+            <h3>Attendance History</h3>
+            <div class="table-controls">
+              <input type="month" id="attMonthFilter" class="input-mini" onchange="filterAttendance()"/>
+              <button class="btn btn-outline" onclick="exportAttendancePDF()"><i class="fa fa-file-pdf"></i> PDF</button>
+              <button class="btn btn-outline" onclick="exportAttendanceExcel()"><i class="fa fa-file-excel"></i> Excel</button>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table" id="attendanceTable">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Day</th>
+                  <th>Check In</th>
+                  <th>Check Out</th>
+                  <th>Hours</th>
+                  <th>Location</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="attendanceTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- LEAVE PAGE -->
+      <div id="page-leave" class="page">
+        <!-- Leave Balance Cards -->
+        <div class="leave-balance-grid" id="leaveBalanceGrid"></div>
+
+        <!-- Apply Leave + My Leaves -->
+        <div class="leave-main-grid">
+          <!-- Apply Leave Form -->
+          <div class="glass-card leave-form-card">
+            <h3><i class="fa fa-paper-plane"></i> Apply for Leave</h3>
+            <div id="leaveFormAlert" class="alert hidden"></div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Leave Type</label>
+                <select id="leaveType" class="form-select">
+                  <option value="">Select Type</option>
+                  <option value="casual">Casual Leave</option>
+                  <option value="sick">Sick Leave</option>
+                  <option value="paid">Paid Leave</option>
+                  <option value="half">Half Day</option>
+                  <option value="comp">Comp Off</option>
+                </select>
+              </div>
+              <div class="form-group" id="halfDayOptions" style="display:none">
+                <label>Half Day</label>
+                <select id="halfDayPeriod" class="form-select">
+                  <option value="first">First Half</option>
+                  <option value="second">Second Half</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Start Date</label>
+                <input type="date" id="leaveStart" class="form-input"/>
+              </div>
+              <div class="form-group">
+                <label>End Date</label>
+                <input type="date" id="leaveEnd" class="form-input"/>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Reason</label>
+              <textarea id="leaveReason" class="form-textarea" rows="3" placeholder="Briefly describe the reason..."></textarea>
+            </div>
+            <div class="leave-days-preview" id="leaveDaysPreview"></div>
+            <div class="form-group">
+              <label>Attach Document (optional)</label>
+              <div class="file-upload-area" id="fileUploadArea">
+                <i class="fa fa-cloud-upload-alt"></i>
+                <span>Drop file here or <strong>browse</strong></span>
+                <input type="file" id="leaveDoc" accept=".pdf,.jpg,.png" style="opacity:0;position:absolute;inset:0;cursor:pointer"/>
+              </div>
+              <span id="fileName" class="file-name-display"></span>
+            </div>
+            <button class="btn btn-primary" onclick="submitLeave()">
+              <i class="fa fa-paper-plane"></i> Submit Application
+            </button>
+          </div>
+
+          <!-- My Leave History -->
+          <div class="glass-card">
+            <div class="table-header">
+              <h3>My Leave History</h3>
+              <select class="select-mini" id="leaveHistFilter" onchange="renderMyLeaves()">
+                <option value="all">All</option>
+                <option value="pending">Pending</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+              </select>
+            </div>
+            <div id="myLeavesContainer"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EMPLOYEES PAGE (Admin) -->
+      <div id="page-employees" class="page">
+        <div class="glass-card">
+          <div class="table-header">
+            <h3>Employee Management</h3>
+            <div class="table-controls">
+              <input type="text" class="input-mini" placeholder="Search employee..." id="empSearch" oninput="filterEmployees()"/>
+              <button class="btn btn-outline" onclick="openCSVUpload()"><i class="fa fa-upload"></i> Bulk Upload</button>
+              <button class="btn btn-primary" onclick="openAddEmployee()"><i class="fa fa-plus"></i> Add Employee</button>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table" id="empTable">
+              <thead>
+                <tr>
+                  <th>Emp ID</th>
+                  <th>Name</th>
+                  <th>Department</th>
+                  <th>Designation</th>
+                  <th>Email</th>
+                  <th>Phone</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="empTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- APPROVALS PAGE (Admin/Manager) -->
+      <div id="page-approvals" class="page">
+        <div class="glass-card">
+          <div class="table-header">
+            <h3>Leave Approval Queue</h3>
+            <div class="table-controls">
+              <select class="select-mini" id="approvalFilter" onchange="renderApprovals()">
+                <option value="pending">Pending</option>
+                <option value="all">All</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+              </select>
+            </div>
+          </div>
+          <div id="approvalsContainer"></div>
+        </div>
+
+        <!-- Manual Attendance Correction -->
+        <div class="glass-card" style="margin-top:1.5rem">
+          <div class="table-header">
+            <h3><i class="fa fa-pencil"></i> Manual Attendance Correction</h3>
+          </div>
+          <div class="correction-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Employee</label>
+                <select id="corrEmp" class="form-select"></select>
+              </div>
+              <div class="form-group">
+                <label>Date</label>
+                <input type="date" id="corrDate" class="form-input"/>
+              </div>
+              <div class="form-group">
+                <label>Check In</label>
+                <input type="time" id="corrIn" class="form-input"/>
+              </div>
+              <div class="form-group">
+                <label>Check Out</label>
+                <input type="time" id="corrOut" class="form-input"/>
+              </div>
+              <div class="form-group">
+                <label>Status</label>
+                <select id="corrStatus" class="form-select">
+                  <option>Present</option><option>Absent</option><option>Half Day</option><option>Late</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn btn-primary" onclick="saveCorrection()"><i class="fa fa-save"></i> Save Correction</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- REPORTS PAGE -->
+      <div id="page-reports" class="page">
+        <!-- Report Filters -->
+        <div class="glass-card" style="margin-bottom:1.5rem">
+          <h3 style="margin-bottom:1rem"><i class="fa fa-filter"></i> Report Filters</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Report Type</label>
+              <select id="reportType" class="form-select" onchange="generateReport()">
+                <option value="daily">Daily Report</option>
+                <option value="monthly">Monthly Report</option>
+                <option value="leave">Leave Report</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Date / Month</label>
+              <input type="date" id="reportDate" class="form-input" oninput="generateReport()"/>
+            </div>
+            <div class="form-group">
+              <label>Employee (Optional)</label>
+              <select id="reportEmp" class="form-select" onchange="generateReport()">
+                <option value="all">All Employees</option>
+              </select>
+            </div>
+            <div class="form-group" style="align-self:flex-end">
+              <button class="btn btn-outline" onclick="exportReportPDF()"><i class="fa fa-file-pdf"></i> PDF</button>
+              <button class="btn btn-outline" onclick="exportReportExcel()"><i class="fa fa-file-excel"></i> Excel</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div id="reportOutput"></div>
+        </div>
+      </div>
+
+      <!-- PROFILE PAGE -->
+      <div id="page-profile" class="page">
+        <div class="profile-layout">
+          <div class="profile-card glass-card">
+            <div class="profile-avatar-big" id="profileAvatarBig">A</div>
+            <h2 id="profileName">Admin User</h2>
+            <p id="profileDesig" class="profile-desig">Administrator</p>
+            <span class="status-chip active">Active</span>
+            <div class="profile-stats">
+              <div><strong id="ps-days">0</strong><span>Working Days</span></div>
+              <div><strong id="ps-present">0</strong><span>Present</span></div>
+              <div><strong id="ps-leaves">0</strong><span>Leaves Taken</span></div>
+            </div>
+          </div>
+          <div class="profile-details-card glass-card">
+            <h3>Edit Profile</h3>
+            <div id="profileAlert" class="alert hidden"></div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="profName" class="form-input"/>
+              </div>
+              <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="profEmail" class="form-input" disabled/>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Phone</label>
+                <input type="tel" id="profPhone" class="form-input"/>
+              </div>
+              <div class="form-group">
+                <label>Department</label>
+                <input type="text" id="profDept" class="form-input"/>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>New Password</label>
+                <input type="password" id="profNewPass" class="form-input" placeholder="Leave blank to keep current"/>
+              </div>
+              <div class="form-group">
+                <label>Confirm Password</label>
+                <input type="password" id="profConfirmPass" class="form-input"/>
+              </div>
+            </div>
+            <button class="btn btn-primary" onclick="saveProfile()"><i class="fa fa-save"></i> Save Changes</button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end pages-container -->
+  </div><!-- end main-content -->
+</div><!-- end appShell -->
+
+<!-- ════════════════════════════════════
+     GLOBAL MODALS
+════════════════════════════════════ -->
+
+<!-- Add/Edit Employee Modal -->
+<div id="empModal" class="modal-overlay hidden">
+  <div class="modal-box glass-card wide">
+    <div class="modal-title-row">
+      <h3 id="empModalTitle">Add Employee</h3>
+      <button class="modal-close" onclick="closeModal('empModal')"><i class="fa fa-xmark"></i></button>
+    </div>
+    <div id="empModalAlert" class="alert hidden"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Full Name *</label><input type="text" id="em-name" class="form-input"/></div>
+      <div class="form-group"><label>Email *</label><input type="email" id="em-email" class="form-input"/></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Phone</label><input type="tel" id="em-phone" class="form-input"/></div>
+      <div class="form-group"><label>Department</label>
+        <select id="em-dept" class="form-select">
+          <option>Construction</option><option>Engineering</option><option>Finance</option>
+          <option>HR</option><option>Operations</option><option>Sales</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Designation</label><input type="text" id="em-desig" class="form-input"/></div>
+      <div class="form-group"><label>Role</label>
+        <select id="em-role" class="form-select">
+          <option value="employee">Employee</option>
+          <option value="manager">Manager</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Join Date</label><input type="date" id="em-join" class="form-input"/></div>
+      <div class="form-group"><label>Password *</label><input type="password" id="em-pass" class="form-input" placeholder="Initial password"/></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="saveEmployee()"><i class="fa fa-save"></i> Save Employee</button>
+      <button class="btn btn-ghost" onclick="closeModal('empModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- CSV Upload Modal -->
+<div id="csvModal" class="modal-overlay hidden">
+  <div class="modal-box glass-card">
+    <div class="modal-title-row">
+      <h3>Bulk Upload Employees</h3>
+      <button class="modal-close" onclick="closeModal('csvModal')"><i class="fa fa-xmark"></i></button>
+    </div>
+    <p style="font-size:0.85rem;opacity:0.7;margin-bottom:1rem">
+      Upload a CSV with columns: Name, Email, Phone, Department, Designation, Role, JoinDate
+    </p>
+    <a href="#" onclick="downloadSampleCSV()" class="text-btn" style="display:block;margin-bottom:1rem">
+      <i class="fa fa-download"></i> Download Sample CSV
+    </a>
+    <div class="file-upload-area" id="csvUploadArea">
+      <i class="fa fa-file-csv" style="font-size:2rem;color:var(--accent)"></i>
+      <span>Drop CSV here or <strong>browse</strong></span>
+      <input type="file" id="csvFile" accept=".csv" style="opacity:0;position:absolute;inset:0;cursor:pointer" onchange="previewCSV()"/>
+    </div>
+    <div id="csvPreview" style="margin-top:1rem"></div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="uploadCSV()" id="csvUploadBtn" disabled>
+        <i class="fa fa-upload"></i> Upload
+      </button>
+      <button class="btn btn-ghost" onclick="closeModal('csvModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Approval Remarks Modal -->
+<div id="remarksModal" class="modal-overlay hidden">
+  <div class="modal-box glass-card">
+    <div class="modal-title-row">
+      <h3 id="remarksModalTitle">Approve Leave</h3>
+      <button class="modal-close" onclick="closeModal('remarksModal')"><i class="fa fa-xmark"></i></button>
+    </div>
+    <div class="form-group">
+      <label>Remarks (optional)</label>
+      <textarea id="approvalRemarks" class="form-textarea" rows="3" placeholder="Add remarks..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="confirmApprovalBtn">Confirm</button>
+      <button class="btn btn-ghost" onclick="closeModal('remarksModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Notifications -->
+<div id="toastContainer" class="toast-container"></div>
+
+<!-- Overlay for mobile sidebar -->
+<div id="sidebarOverlay" class="sidebar-overlay hidden" onclick="closeMobileSidebar()"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
